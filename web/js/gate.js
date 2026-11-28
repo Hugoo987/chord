@@ -1,8 +1,10 @@
-// 密碼畫面
+// 專屬連結：網址 #k=… 帶入通行碼，記在瀏覽器；由辨識服務驗證
 import { getApiBase } from './config.js';
 
 const KEY = 'chord-access-key';
 const $ = (id) => document.getElementById(id);
+const NO_LINK = '請使用專屬連結開啟';
+const BAD_LINK = '這個連結已失效，請向提供者索取新的連結';
 
 export function getAccessKey() {
   try { return localStorage.getItem(KEY) || ''; } catch { return ''; }
@@ -10,62 +12,46 @@ export function getAccessKey() {
 function setAccessKey(v) {
   try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch { /* 無痕模式 */ }
 }
+function fromHash() {
+  const m = /[#&]k=([A-Za-z0-9_-]{16,})/.exec(location.hash);
+  return m ? m[1] : '';
+}
 
-async function verify(pw) {
+async function verify(k) {
   const base = await getApiBase();
   let res;
   try {
-    res = await fetch(base + '/api/auth', { method: 'POST', headers: { 'X-Access-Key': pw } });
+    res = await fetch(base + '/api/auth', { method: 'POST', headers: { 'X-Access-Key': k } });
   } catch {
     throw new Error('服務暫時無法使用，請稍後再試');
   }
   if (res.ok) return true;
-  let msg = '密碼錯誤';
-  try { msg = (await res.json()).error || msg; } catch { /* 忽略 */ }
   if (res.status === 401) return false;
+  let msg = '服務暫時無法使用，請稍後再試';
+  try { msg = (await res.json()).error || msg; } catch { /* 忽略 */ }
   throw new Error(msg);
 }
 
-/** 顯示密碼畫面（密碼失效時由辨識流程呼叫） */
-export function lock(message = '') {
+/** 連結失效時由辨識流程呼叫 */
+export function lock(message = BAD_LINK) {
   setAccessKey('');
   $('gate').classList.remove('hidden');
   $('gateMsg').textContent = message;
-  $('gatePw').value = '';
-  $('gatePw').focus();
 }
 
-/** 頁面載入時呼叫：有記住的密碼就自動驗證，否則顯示密碼畫面 */
 export async function initGate() {
-  const form = $('gateForm');
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const pw = $('gatePw').value.trim();
-    if (!pw) return;
-    $('gateBtn').disabled = true;
-    $('gateMsg').textContent = '';
-    try {
-      if (await verify(pw)) {
-        setAccessKey(pw);
-        $('gate').classList.add('hidden');
-      } else {
-        $('gateMsg').textContent = '密碼錯誤';
-        $('gatePw').select();
-      }
-    } catch (err) {
-      $('gateMsg').textContent = err.message;
-    } finally {
-      $('gateBtn').disabled = false;
+  const k = fromHash() || getAccessKey();
+  if (!k) { $('gateMsg').textContent = NO_LINK; return; }
+  try {
+    if (await verify(k)) {
+      setAccessKey(k);
+      $('gate').classList.add('hidden');
+    } else {
+      lock(BAD_LINK);
     }
-  });
-  const saved = getAccessKey();
-  if (saved) {
-    try {
-      if (await verify(saved)) { $('gate').classList.add('hidden'); return; }
-      setAccessKey('');
-    } catch (err) {
-      $('gateMsg').textContent = err.message;
-    }
+  } catch (e) {
+    $('gateMsg').textContent = e.message;
+    // 服務暫時連不上時保留通行碼，之後重新整理即可
+    if (fromHash()) setAccessKey(k);
   }
-  $('gatePw').focus();
 }

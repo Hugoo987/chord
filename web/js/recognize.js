@@ -70,7 +70,7 @@ export async function callServer(payload, signal) {
   const raw = await res.text();
   let json;
   try { json = JSON.parse(raw.trim()); } catch { throw new Error(`辨識服務回應格式錯誤（HTTP ${res.status}）`); }
-  if (res.status === 401) { lock('密碼已變更，請重新輸入'); throw new Error('請重新輸入密碼'); }
+  if (res.status === 401) { lock(); throw new Error('這個連結已失效'); }
   if (!res.ok || json.error) throw new Error(json.error || `辨識失敗（HTTP ${res.status}）`);
   return json;
 }
