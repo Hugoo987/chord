@@ -1,0 +1,18 @@
+{title: 小星星}
+{artist: 兒歌}
+{key: C}
+
+{start_of_verse: 主歌}
+[C]一閃一閃[F]亮晶[C]晶
+[F]滿天都是[C]小星[G]星
+[C]掛在天上[F]放光[G]明
+[C]好像許多[F]小眼[G]睛
+{end_of_verse}
+
+{start_of_chorus}
+[C]一閃一閃[F]亮晶[C]晶
+[F]滿天都是[G7]小星[C]星
+{end_of_chorus}
+{comment: 重複副歌 ×2}
+[Am]Twinkle twinkle [Dm7]little [G/B]star
+[C]How I [E7/G#]wonder [Am]what you [F]are[G]

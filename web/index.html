@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>和弦譜轉調</title>
+<meta name="description" content="上傳譜圖，自動辨識和弦譜、五線譜、簡譜，一鍵轉調並輸出 JPG。">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f45ff'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' fill='white' text-anchor='middle'%3E%E2%99%AF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/abcjs@6.5.2/dist/abcjs-basic-min.js"></script>
+</head>
+<body>
+<div id="gate" class="gate">
+  <form id="gateForm" class="gate-card" autocomplete="off">
+    <h1>和弦譜轉調</h1>
+    <p class="gate-sub">請輸入密碼</p>
+    <input id="gatePw" type="password" inputmode="numeric" autocomplete="current-password" aria-label="密碼" required>
+    <button class="primary" type="submit" id="gateBtn">進入</button>
+    <p id="gateMsg" class="gate-msg" role="alert"></p>
+  </form>
+</div>
+<header class="top">
+  <h1>和弦譜轉調</h1>
+  <button id="btnNew" class="ghost hidden" type="button">重新上傳</button>
+</header>
+
+<main id="main">
+  <!-- 上傳 -->
+  <section id="upload" class="upload">
+    <label class="drop" id="drop">
+      <input id="file" type="file" accept="image/*" multiple hidden>
+      <span class="drop-icon" aria-hidden="true">＋</span>
+      <span class="drop-title">上傳譜圖</span>
+      <span class="drop-sub">和弦歌詞譜、五線譜、簡譜皆可，最多 5 張</span>
+    </label>
+    <div id="thumbs" class="thumbs"></div>
+    <button id="btnGo" class="primary hidden" type="button">開始辨識</button>
+    <button id="btnPaste" class="link" type="button">或直接貼上 ChordPro／ABC 文字</button>
+  </section>
+
+  <!-- 進度 -->
+  <section id="progress" class="progress hidden" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="progressText">辨識中…</p>
+    <p class="hint">兩輪辨識約需 30–90 秒，請勿關閉頁面</p>
+    <button id="btnCancel" class="ghost" type="button">取消</button>
+  </section>
+
+  <!-- 錯誤 -->
+  <section id="error" class="error hidden" role="alert"></section>
+
+  <!-- 結果 -->
+  <section id="result" class="result hidden">
+    <div id="issues" class="issues hidden"></div>
+
+    <div class="toolbar">
+      <div class="keys" id="keys" role="group" aria-label="選擇調"></div>
+      <div class="opts">
+        <div class="seg" role="group" aria-label="升降記號">
+          <button type="button" data-acc="auto" class="on">自動</button>
+          <button type="button" data-acc="sharp">♯</button>
+          <button type="button" data-acc="flat">♭</button>
+        </div>
+        <div class="seg hidden" id="viewSeg" role="group" aria-label="譜的類型">
+          <button type="button" data-view="staff">五線譜</button>
+          <button type="button" data-view="jianpu">簡譜</button>
+        </div>
+      </div>
+      <p id="capo" class="capo"></p>
+    </div>
+
+    <div id="pages" class="pages" aria-label="整頁預覽（與輸出的 JPG 相同）"></div>
+    <p class="hint center">手機可長按圖片存到相簿</p>
+
+    <div class="copy-row">
+      <button id="btnCopyText" type="button" class="ghost">複製文字譜</button>
+      <button id="btnCopyAbc" type="button" class="ghost hidden">複製轉調後的 ABC</button>
+    </div>
+
+    <details id="editor" class="editor">
+      <summary>修改辨識結果</summary>
+      <p class="hint">修改後譜會即時更新。和弦譜用 ChordPro 格式，五線譜與簡譜用 ABC 格式。</p>
+      <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </details>
+  </section>
+</main>
+
+<!-- 底部操作列 -->
+<nav id="bar" class="bar hidden" aria-label="轉調操作">
+  <button id="btnDown" type="button" class="round" aria-label="降半音">−</button>
+  <div class="cur">
+    <span id="curKey" class="cur-key">C</span>
+    <span id="curShift" class="cur-shift">原調</span>
+  </div>
+  <button id="btnUp" type="button" class="round" aria-label="升半音">＋</button>
+  <button id="btnReset" type="button" class="ghost small">回原調</button>
+  <a id="btnSave" class="primary small" href="#" download="和弦譜.jpg">下載 JPG</a>
+</nav>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
