@@ -6,9 +6,7 @@ import { renderPages, ensureFonts, chordProBlocks, canvasToJpeg } from './render
 import { staffBlocks, STAFF_VARIANTS } from './staff.js';
 import { toJianpuModel, jianpuBlocks } from './jianpu.js';
 import { prepareImage, recognize, MAX_IMAGES, checkSource } from './recognize.js';
-import { initGate } from './gate.js';
-
-initGate();
+import './gate.js';
 
 const $ = (id) => document.getElementById(id);
 const MINOR_NAMES = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];

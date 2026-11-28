@@ -12,15 +12,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/abcjs@6.5.2/dist/abcjs-basic-min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/abcjs@6.5.2/dist/abcjs-basic-min.js"></script>
 </head>
 <body>
 <div id="gate" class="gate">
   <div class="gate-card">
     <h1>和弦譜轉調</h1>
-    <p id="gateMsg" class="gate-sub" role="status">驗證中…</p>
+    <p id="gateMsg" class="gate-sub" role="status">請使用專屬連結開啟</p>
   </div>
 </div>
+<script>
+// 有通行碼就先直接顯示畫面，驗證在背景進行
+try { if (/[#&]k=[A-Za-z0-9_-]{16,}/.test(location.hash) || localStorage.getItem('chord-access-key')) document.getElementById('gate').classList.add('hidden'); } catch (e) {}
+</script>
 <header class="top">
   <h1>和弦譜轉調</h1>
   <button id="btnNew" class="ghost hidden" type="button">重新上傳</button>
@@ -101,6 +105,7 @@
 
 <div id="toast" class="toast" role="status"></div>
 
+<script type="module" src="js/gate.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

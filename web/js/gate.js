@@ -21,7 +21,8 @@ async function verify(k) {
   const base = await getApiBase();
   let res;
   try {
-    res = await fetch(base + '/api/auth', { method: 'POST', headers: { 'X-Access-Key': k } });
+    // 用純文字 body 傳碼，屬於「簡單請求」，省掉一次 CORS 預檢
+    res = await fetch(base + '/api/auth', { method: 'POST', body: k });
   } catch {
     throw new Error('服務暫時無法使用，請稍後再試');
   }
@@ -39,19 +40,18 @@ export function lock(message = BAD_LINK) {
   $('gateMsg').textContent = message;
 }
 
+let started = false;
 export async function initGate() {
+  if (started) return;
+  started = true;
   const k = fromHash() || getAccessKey();
-  if (!k) { $('gateMsg').textContent = NO_LINK; return; }
+  if (!k) { $('gate').classList.remove('hidden'); $('gateMsg').textContent = NO_LINK; return; }
+  // 先放行，背景驗證；只有確定碼無效才擋（連不上主機時不擋，轉調照常可用）
+  setAccessKey(k);
+  $('gate').classList.add('hidden');
   try {
-    if (await verify(k)) {
-      setAccessKey(k);
-      $('gate').classList.add('hidden');
-    } else {
-      lock(BAD_LINK);
-    }
-  } catch (e) {
-    $('gateMsg').textContent = e.message;
-    // 服務暫時連不上時保留通行碼，之後重新整理即可
-    if (fromHash()) setAccessKey(k);
-  }
+    if (!(await verify(k))) lock(BAD_LINK);
+  } catch { /* 主機暫時連不上 */ }
 }
+
+initGate();
