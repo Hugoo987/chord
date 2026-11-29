@@ -1,5 +1,6 @@
 // 五線譜：用 abcjs 6.5.2 繪製成 SVG，再轉成畫布並切成每一行譜（方便分頁）
 import { COLORS } from './render.js';
+import { beamAbc } from './beam.js';
 
 const SVG_STYLE = `
   svg { background: transparent; }
@@ -10,7 +11,8 @@ const SVG_STYLE = `
 
 /** 移除畫面已另外繪製的表頭欄位，並設定字型 */
 function prepAbc(abc) {
-  const lines = String(abc).split('\n').filter((l) => !/^(T|C|Q|Z|S|N|H|A|O|R|B|D|F|G|I|W):/.test(l));
+  // 依拍子連符槓（只影響繪製，不改原文）
+  const lines = beamAbc(String(abc)).split('\n').filter((l) => !/^(T|C|Q|Z|S|N|H|A|O|R|B|D|F|G|I|W):/.test(l));
   const xIdx = lines.findIndex((l) => /^X:/.test(l));
   const fmt = ['%%gchordfont Helvetica 16 bold', '%%vocalfont Helvetica 16', '%%annotationfont Helvetica 14'];
   if (xIdx >= 0) lines.splice(xIdx + 1, 0, ...fmt);

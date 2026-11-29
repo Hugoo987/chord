@@ -9,6 +9,7 @@ import { prepareImage, recognize, MAX_IMAGES, checkSource } from './recognize.js
 import { diagramBlocks, pianoBlocks } from './diagrams.js';
 import { saveSong, listSongs, deleteSong, shrink } from './store.js';
 import { highlight, legendHtml } from './editor.js';
+import { beamAbc } from './beam.js';
 import './gate.js';
 
 const $ = (id) => document.getElementById(id);
@@ -471,7 +472,7 @@ $('btnCopyText').addEventListener('click', () => {
 
 $('btnCopyAbc').addEventListener('click', () => {
   const abc = transposedAbc(currentInfo());
-  copy(abc || state.src, '已複製轉調後的 ABC');
+  copy(beamAbc(abc || state.src), '已複製轉調後的 ABC');
 });
 
 /** ABC → 和弦對齊歌詞的純文字（依音樂行） */
