@@ -1,4 +1,4 @@
-// 和弦按法圖（吉他／烏克麗麗）：以開放和弦指型為基礎，平移到目標根音，取把位最低的指型
+// 和弦按法圖（吉他）：以開放和弦指型為基礎，平移到目標根音，取把位最低的指型
 import { COLORS, fontChord, fontNum } from './render.js';
 import { parseChord, pcOf, pretty } from './theory.js';
 
@@ -21,26 +21,6 @@ const GUITAR = {
   add9: ['C x32030', 'A x02420', 'G 320203', 'E 022102'],
   m7b5: ['A x0101x', 'E 012030', 'D xx0111'],
 };
-// 烏克麗麗：G C E A
-const UKULELE = {
-  '': ['C 0003', 'A 2100', 'G 0232', 'F 2010', 'D 2220'],
-  m: ['A 2000', 'E 0432', 'D 2210', 'C 0333', 'G 0231'],
-  7: ['C 0001', 'A 0100', 'G 0212', 'E 1202', 'D 2223'],
-  m7: ['A 0000', 'E 0202', 'D 2213', 'G 0211', 'C 3333'],
-  maj7: ['C 0002', 'A 1100', 'G 0222', 'F 5500', 'D 2224'],
-  sus4: ['C 0013', 'A 2200', 'G 0233', 'D 0230'],
-  sus2: ['C 0233', 'D 2200', 'G 0230'],
-  '7sus4': ['C 0011', 'A 0200'],
-  dim: ['B 4212', 'C 5323'],
-  dim7: ['C 2323'],
-  aug: ['C 1003', 'A 2110'],
-  6: ['C 0000', 'G 0202', 'D 2222'],
-  m6: ['A 2423', 'D 2212'],
-  9: ['C 0201'],
-  add9: ['C 0203'],
-  m7b5: ['C 3323', 'A 2333'],
-};
-
 /** 和弦品質歸類到有指型的種類；認不得的退回三和弦 */
 function family(q) {
   q = q.replace(/[()]/g, '').replace(/♭/g, 'b').replace(/♯/g, '#');
@@ -69,7 +49,7 @@ function family(q) {
 export function voicing(chordName, inst) {
   const c = parseChord(chordName);
   if (!c) return null;
-  const table = inst === 'ukulele' ? UKULELE : GUITAR;
+  const table = GUITAR;
   const fam = family(c.quality);
   const shapes = table[fam] || table[fam.startsWith('m') ? 'm' : ''];
   let best = null;
@@ -85,48 +65,17 @@ export function voicing(chordName, inst) {
     const score = hi * 10 + (n === 0 ? 0 : 3);
     if (!best || score < best.score) best = { frets, score };
   }
-  if (best && inst === 'ukulele' && Math.max(...best.frets) > 5) {
-    const alt = searchUke(c.root, fam);
-    if (alt && Math.max(...alt) < Math.max(...best.frets)) return alt;
-  }
   return best && best.frets;
-}
-
-// 各種和弦的組成音（相對根音的半音數）
-const TONES = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], sus4: [0, 5, 7], sus2: [0, 2, 7],
-  '7sus4': [0, 5, 7, 10], dim: [0, 3, 6], dim7: [0, 3, 6, 9], aug: [0, 4, 8], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 2],
-  add9: [0, 4, 7, 2], m7b5: [0, 3, 6, 10] };
-const UKE_TUNING = [7, 0, 4, 9];
-
-/** 烏克麗麗：表裡的指型太高把位時，直接搜尋 4 格內按得到的組合 */
-function searchUke(root, fam) {
-  const tones = TONES[fam] || TONES[''];
-  const allowed = new Set(tones.map((t) => (t + root) % 12));
-  // 5 個音以上時省略五度
-  const need = new Set((tones.length > 4 ? tones.filter((t) => t !== 7) : tones).map((t) => (t + root) % 12));
-  let best = null;
-  for (let p = 1; p <= 12 && !best; p++) {
-    const opts = [0, p, p + 1, p + 2, p + 3];
-    for (const a of opts) for (const b of opts) for (const c2 of opts) for (const d of opts) {
-      const f = [a, b, c2, d];
-      const pcs = f.map((v, i) => (UKE_TUNING[i] + v) % 12);
-      if (pcs.some((x) => !allowed.has(x))) continue;
-      if ([...need].some((x) => !pcs.includes(x))) continue;
-      const score = f.reduce((s, v) => s + v, 0);
-      if (!best || score < best.score) best = { f, score };
-    }
-  }
-  return best && best.f;
 }
 
 /**
  * 和弦圖區塊（接在譜的最後面）
- * names：已轉好調、要顯示的和弦（字母）；inst：guitar | ukulele
+ * names：已轉好調、要顯示的和弦（字母）
  */
 export function diagramBlocks(names, inst, colW, scale = 1) {
   const list = [...new Set(names)].filter((n) => voicing(n, inst)).slice(0, 24);
   if (!list.length) return [];
-  const strings = inst === 'ukulele' ? 4 : 6;
+  const strings = 6;
   const gap = Math.round(17 * scale);
   const fretH = Math.round(22 * scale);
   const frets = 5;
@@ -146,7 +95,7 @@ export function diagramBlocks(names, inst, colW, scale = 1) {
       c.beginPath(); c.moveTo(x, y + 14 * scale); c.lineTo(x + colW, y + 14 * scale); c.stroke();
       c.font = fontChord(Math.round(20 * scale));
       c.fillStyle = COLORS.muted;
-      c.fillText(inst === 'ukulele' ? '烏克麗麗和弦' : '吉他和弦', x, y + 44 * scale);
+      c.fillText('吉他和弦', x, y + 44 * scale);
     },
   });
   for (let i = 0; i < list.length; i += perRow) {

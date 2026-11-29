@@ -27,11 +27,15 @@ const state = {
   abort: null,
   songId: null,
   refImages: [], // 對照原圖（存檔用的小圖）
-  prefs: loadPrefs(), // {inst: none|guitar|ukulele, simple, degree}
+  prefs: loadPrefs(), // {inst: none|guitar, simple, degree}
 };
 
 function loadPrefs() {
-  try { return { inst: 'none', simple: false, degree: false, ...JSON.parse(localStorage.getItem('chord-prefs') || '{}') }; }
+  try {
+    const p = { inst: 'none', simple: false, degree: false, ...JSON.parse(localStorage.getItem('chord-prefs') || '{}') };
+    if (!['none', 'guitar'].includes(p.inst)) p.inst = 'none';
+    return p;
+  }
   catch { return { inst: 'none', simple: false, degree: false }; }
 }
 function savePrefs() {
@@ -318,7 +322,7 @@ async function render() {
   const fns = chordFns(info);
   const tx = fns.view;
   const capoMeta = caps.length ? `Capo ${caps[0].capo}（${caps[0].shape} 指型）` : '';
-  const names = state.prefs.inst !== 'none' ? diagramNames(info, fns) : [];
+  const names = state.prefs.inst === 'guitar' ? diagramNames(info, fns) : [];
   // 譜的後面接按法圖
   const withDiag = (v) => (names.length ? { ...v, make: async (w) => [...await v.make(w), ...diagramBlocks(names, state.prefs.inst, w, v.cols === 2 ? 1 : 1.3)] } : v);
   const keyMeta = keyChanged ? `原調 ${keyLabel(info.orig, 'auto')} → ${keyLabel(info.target, state.acc)}` : `調：${keyLabel(info.target, state.acc)}`;
