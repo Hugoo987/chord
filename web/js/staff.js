@@ -42,7 +42,7 @@ export async function staffBlocks(abc, colW, v) {
     ABCJS.renderAbc(holder, prepAbc(abc), {
       add_classes: true,
       staffwidth: v.staffwidth,
-      wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: v.mpl },
+      wrap: { minSpacing: 1.6, maxSpacing: 2.6, preferredMeasuresPerLine: balancedMpl(v.mpl, v.count) },
       paddingtop: 0,
       paddingbottom: 12,
       paddingleft: 0,
@@ -139,8 +139,20 @@ function sliceRows(canvas) {
   return blocks;
 }
 
+/** 調整每行小節數，避免最後一行只剩一兩小節（例如 17 小節每行 4 → 最後一行 1 小節） */
+export function balancedMpl(mpl, count) {
+  if (!count || count <= mpl) return mpl;
+  for (const c of [mpl, mpl - 1, mpl + 1, mpl - 2, mpl + 2]) {
+    if (c < 2) continue;
+    const r = count % c;
+    if (r === 0 || r >= Math.ceil(c / 2)) return c;
+  }
+  return mpl;
+}
+
 /** 五線譜的幾種版面：每行小節數越多，譜越小 */
 export const STAFF_VARIANTS = [
+  { mpl: 3, staffwidth: 560 },
   { mpl: 4, staffwidth: 700 },
   { mpl: 4, staffwidth: 820 },
   { mpl: 5, staffwidth: 960 },

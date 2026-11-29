@@ -500,6 +500,13 @@ export function transposeAbcText(text, semis, flat, ABCJS) {
   return [...sp.head, body].join('\n');
 }
 
+/** 對 ABC 音樂行裡每個 "和弦" 套用 fn（不動註解文字與表頭） */
+export function mapAbcChords(text, fn) {
+  const sp = splitAbc(text);
+  const body = sp.body.map((l) => (/^[A-Za-z]:/.test(l) ? l : l.replace(/"([^"]*)"/g, (all, c) => (/^[\^_<>@]/.test(c) || !isChord(c) ? all : `"${fn(c)}"`))));
+  return [...sp.head, ...body].join('\n');
+}
+
 function reSpellChords(text, semis, flat) {
   const sp = splitAbc(text);
   const body = sp.body.map((l) => (/^[A-Za-z]:/.test(l) ? l : l.replace(/"([^"]*)"/g, (all, c) => (/^[\^_<>@]/.test(c) || !isChord(c) ? all : `"${transposeChord(c, semis, flat)}"`))));

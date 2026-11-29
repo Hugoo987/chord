@@ -178,3 +178,27 @@ button { cursor: pointer; }
 .gate-card input { font: inherit; font-size: 24px; letter-spacing: .3em; text-align: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); }
 .gate-card input:focus { outline: 2px solid var(--chord); outline-offset: 1px; }
 .gate-msg { margin: 0; min-height: 1.5em; color: var(--err-ink); font-size: 14px; }
+
+/* 和弦顯示、按法圖選項 */
+.opt-label { align-self: center; color: var(--muted); font-size: 14px; font-weight: 600; }
+.chip { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 14px; min-height: 40px; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.capo:empty { display: none; }
+
+/* 最近的譜 */
+.recent { margin-top: 28px; }
+.recent h2 { font-size: 16px; margin: 0 0 8px; }
+.recent ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.recent li { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 6px 4px 14px; }
+.recent li .open { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--ink); padding: 10px 0; }
+.recent li .open b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent li .open span { color: var(--muted); font-size: 13px; }
+.recent li .del { background: none; border: 0; color: var(--muted); font-size: 20px; width: 40px; height: 40px; }
+
+/* 對照原圖 */
+.refview { position: fixed; inset: 0; z-index: 90; background: #000; display: flex; flex-direction: column; }
+.refbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; color: #fff; padding-top: max(10px, env(safe-area-inset-top)); }
+.refbar .ghost { color: #fff; border-color: #666; }
+.refimgs { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 0 0 24px; }
+.refimgs img { display: block; width: 100%; height: auto; margin-bottom: 8px; touch-action: pinch-zoom; }
+.capo { white-space: pre-line; }

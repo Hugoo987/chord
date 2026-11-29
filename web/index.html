@@ -42,6 +42,11 @@ try { if (/[#&]k=[A-Za-z0-9_-]{16,}/.test(location.hash) || localStorage.getItem
     <div id="thumbs" class="thumbs"></div>
     <button id="btnGo" class="primary hidden" type="button">開始辨識</button>
     <button id="btnPaste" class="link" type="button">或直接貼上 ChordPro／ABC 文字</button>
+    <div id="recent" class="recent hidden">
+      <h2>最近的譜</h2>
+      <ul id="recentList"></ul>
+      <p class="hint">只存在這台裝置的瀏覽器裡，最多 20 首。</p>
+    </div>
   </section>
 
   <!-- 進度 -->
@@ -71,6 +76,19 @@ try { if (/[#&]k=[A-Za-z0-9_-]{16,}/.test(location.hash) || localStorage.getItem
           <button type="button" data-view="staff">五線譜</button>
           <button type="button" data-view="jianpu">簡譜</button>
         </div>
+        <div class="seg" role="group" aria-label="和弦顯示方式">
+          <button type="button" data-cv="name" class="on">和弦名</button>
+          <button type="button" data-cv="degree">級數</button>
+        </div>
+        <button type="button" id="btnSimple" class="chip" aria-pressed="false">簡化和弦</button>
+      </div>
+      <div class="opts">
+        <span class="opt-label">按法圖</span>
+        <div class="seg" role="group" aria-label="樂器按法圖">
+          <button type="button" data-inst="none" class="on">不顯示</button>
+          <button type="button" data-inst="guitar">吉他</button>
+          <button type="button" data-inst="ukulele">烏克麗麗</button>
+        </div>
       </div>
       <p id="capo" class="capo"></p>
     </div>
@@ -81,6 +99,7 @@ try { if (/[#&]k=[A-Za-z0-9_-]{16,}/.test(location.hash) || localStorage.getItem
     <div class="copy-row">
       <button id="btnCopyText" type="button" class="ghost">複製文字譜</button>
       <button id="btnCopyAbc" type="button" class="ghost hidden">複製轉調後的 ABC</button>
+      <button id="btnRef" type="button" class="ghost hidden">📷 對照原圖</button>
     </div>
 
     <details id="editor" class="editor">
@@ -102,6 +121,11 @@ try { if (/[#&]k=[A-Za-z0-9_-]{16,}/.test(location.hash) || localStorage.getItem
   <button id="btnReset" type="button" class="ghost small">回原調</button>
   <a id="btnSave" class="primary small" href="#" download="和弦譜.jpg">下載 JPG</a>
 </nav>
+
+<div id="refView" class="refview hidden" role="dialog" aria-label="原圖">
+  <div class="refbar"><span>原圖（可放大）</span><button id="refClose" type="button" class="ghost small">關閉</button></div>
+  <div id="refImgs" class="refimgs"></div>
+</div>
 
 <div id="toast" class="toast" role="status"></div>
 

@@ -1,5 +1,5 @@
 // ChordPro 解析、轉調、純文字輸出
-import { parseKey, transposeChord, isChord, pretty } from './theory.js';
+import { parseKey, transposeChord, isChord, pretty, mapChords } from './theory.js';
 
 /**
  * 解析 ChordPro
@@ -83,14 +83,21 @@ export function transposeChordProText(src, semis, flat, newKeyName) {
 }
 
 /** 和弦格內可能是 "C" 或 "C  G"（多個）或 "N.C." */
-export function transposeChordToken(c, semis, flat) {
-  return c.replace(/[A-G][#b♯♭]?[^\s/]*(?:\/[A-G][#b♯♭]?)?/g, (t) => (isChord(t) ? transposeChord(t, semis, flat) : t));
+export function transposeChordToken(c, semis, spell) {
+  return mapChords(c, (t) => transposeChord(t, semis, spell));
+}
+
+/** 對 ChordPro 文字裡每個 [和弦] 套用 fn */
+export function mapChordProChords(src, fn) {
+  return String(src || '').split('\n')
+    .map((line) => (/^\s*\{/.test(line) ? line : line.replace(/\[([^\]]*)\]/g, (all, c) => '[' + fn(c) + ']')))
+    .join('\n');
 }
 
 /** 文字寬度：中日韓全形字算 2 */
 export function textWidth(s) {
   let w = 0;
-  for (const ch of s) w += /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(ch) ? 2 : 1;
+  for (const ch of s) w += /[\u0300-\u036f]/.test(ch) ? 0 : /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(ch) ? 2 : 1;
   return w;
 }
 
