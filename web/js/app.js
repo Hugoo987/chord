@@ -6,8 +6,9 @@ import { renderPages, ensureFonts, chordProBlocks, canvasToJpeg } from './render
 import { staffBlocks, STAFF_VARIANTS } from './staff.js';
 import { toJianpuModel, jianpuBlocks } from './jianpu.js';
 import { prepareImage, recognize, MAX_IMAGES, checkSource } from './recognize.js';
-import { diagramBlocks } from './diagrams.js';
+import { diagramBlocks, pianoBlocks } from './diagrams.js';
 import { saveSong, listSongs, deleteSong, shrink } from './store.js';
+import { highlight, legendHtml } from './editor.js';
 import './gate.js';
 
 const $ = (id) => document.getElementById(id);
@@ -27,13 +28,13 @@ const state = {
   abort: null,
   songId: null,
   refImages: [], // 對照原圖（存檔用的小圖）
-  prefs: loadPrefs(), // {inst: none|guitar, simple, degree}
+  prefs: loadPrefs(), // {inst: none|guitar|piano, simple, degree}
 };
 
 function loadPrefs() {
   try {
     const p = { inst: 'none', simple: false, degree: false, ...JSON.parse(localStorage.getItem('chord-prefs') || '{}') };
-    if (!['none', 'guitar'].includes(p.inst)) p.inst = 'none';
+    if (!['none', 'guitar', 'piano'].includes(p.inst)) p.inst = 'none';
     return p;
   }
   catch { return { inst: 'none', simple: false, degree: false }; }
@@ -150,6 +151,7 @@ function loadSource(type, body, issues, unsure) {
   state.issues = issues || [];
   state.unsure = unsure || [];
   $('src').value = body;
+  drawEditor();
   showOnly('result');
   drawIssues();
   render();
@@ -196,13 +198,24 @@ $('btnSimple').addEventListener('click', () => {
 });
 drawPrefs();
 
+function drawEditor() {
+  const t = state.type || 'chordpro';
+  $('srcHl').innerHTML = highlight($('src').value, t);
+  $('srcHl').scrollTop = $('src').scrollTop;
+  if ($('legend').dataset.type !== t) { $('legend').innerHTML = legendHtml(t); $('legend').dataset.type = t; }
+}
+$('src').addEventListener('scroll', () => { $('srcHl').scrollTop = $('src').scrollTop; });
+// textarea 被拉高時上色層跟著變高
+if (window.ResizeObserver) new ResizeObserver(() => { $('srcHl').scrollTop = $('src').scrollTop; }).observe($('src'));
+
 let editTimer;
 $('src').addEventListener('input', () => {
+  drawEditor();
   clearTimeout(editTimer);
   editTimer = setTimeout(() => {
     const text = $('src').value;
     const t = detectType(text, state.type);
-    if (t !== state.type) { state.type = t; state.view = t === 'chordpro' ? null : t; }
+    if (t !== state.type) { state.type = t; state.view = t === 'chordpro' ? null : t; drawEditor(); }
     state.src = text;
     state.issues = text.trim() ? checkSource(state.type, text) : [];
     state.unsure = [];
@@ -258,7 +271,8 @@ function diagramNames(info, fns) {
     if (abc) mapAbcChords(abc, (c) => { add(c); return c; });
     else for (const m of parseAbc(state.src).measures) for (const n of m.notes) if (n.chord) add(fns.letter(n.chord));
   }
-  return out.map((n) => n.split('/')[0]);
+  // 鋼琴保留轉位低音（左手），吉他只看和弦本身
+  return state.prefs.inst === 'piano' ? out : out.map((n) => n.split('/')[0]);
 }
 
 function keyLabel(k, accMode) {
@@ -313,7 +327,7 @@ async function render() {
   const isAbc = state.type !== 'chordpro';
   $('viewSeg').classList.toggle('hidden', !isAbc);
   document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === state.view));
-  $('btnCopyAbc').classList.toggle('hidden', !isAbc);
+  $('abcTools').classList.toggle('hidden', !isAbc);
   $('btnRef').classList.toggle('hidden', !state.refImages.length);
   persist();
   if (!state.src.trim()) { $('pages').innerHTML = ''; return; }
@@ -322,9 +336,9 @@ async function render() {
   const fns = chordFns(info);
   const tx = fns.view;
   const capoMeta = caps.length ? `Capo ${caps[0].capo}（${caps[0].shape} 指型）` : '';
-  const names = state.prefs.inst === 'guitar' ? diagramNames(info, fns) : [];
+  const names = state.prefs.inst !== 'none' ? diagramNames(info, fns) : [];
   // 譜的後面接按法圖
-  const withDiag = (v) => (names.length ? { ...v, make: async (w) => [...await v.make(w), ...diagramBlocks(names, state.prefs.inst, w, v.cols === 2 ? 1 : 1.3)] } : v);
+  const withDiag = (v) => (names.length ? { ...v, make: async (w) => [...await v.make(w), ...(state.prefs.inst === 'piano' ? pianoBlocks(names, w, v.cols === 2 ? 1 : 1.3) : diagramBlocks(names, 'guitar', w, v.cols === 2 ? 1 : 1.3))] } : v);
   const keyMeta = keyChanged ? `原調 ${keyLabel(info.orig, 'auto')} → ${keyLabel(info.target, state.acc)}` : `調：${keyLabel(info.target, state.acc)}`;
 
   let header, variants, fallback, title;

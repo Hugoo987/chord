@@ -151,3 +151,81 @@ export function diagramBlocks(names, inst, colW, scale = 1) {
   }
   return blocks;
 }
+
+/* ---------------- 鋼琴 ---------------- */
+// 各類和弦的組成音（相對根音的半音數）
+const TONES = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], sus4: [0, 5, 7], sus2: [0, 2, 7],
+  '7sus4': [0, 5, 7, 10], dim: [0, 3, 6], dim7: [0, 3, 6, 9], aug: [0, 4, 8], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], 9: [0, 4, 7, 10, 14],
+  add9: [0, 4, 7, 14], m7b5: [0, 3, 6, 10] };
+const BLACK = new Set([1, 3, 6, 8, 10]);
+const WHITE_IDX = { 0: 0, 2: 1, 4: 2, 5: 3, 7: 4, 9: 5, 11: 6 };
+
+/** 鋼琴右手音（從根音往上、九音收進八度內）與左手低音 */
+export function pianoNotes(chordName) {
+  const c = parseChord(chordName);
+  if (!c) return null;
+  const tones = TONES[family(c.quality)] || TONES[''];
+  const right = tones.map((t) => c.root + (t > 12 ? t - 12 : t)).sort((a, b) => a - b);
+  return { right, bass: c.bass != null ? c.bass : c.root, slash: c.bass != null };
+}
+
+/** 鋼琴和弦圖：兩個八度的鍵盤，藍色＝右手和弦音，下方標左手低音 */
+export function pianoBlocks(names, colW, scale = 1) {
+  const list = [...new Set(names)].filter((n) => pianoNotes(n)).slice(0, 24);
+  if (!list.length) return [];
+  const wk = Math.round(13 * scale); // 白鍵寬
+  const kbW = wk * 14;
+  const kbH = Math.round(58 * scale);
+  const cellW = kbW + Math.round(26 * scale);
+  const perRow = Math.max(1, Math.floor(colW / cellW));
+  const nameH = Math.round(34 * scale);
+  const rowH = nameH + kbH + Math.round(40 * scale);
+  const blocks = [{
+    h: Math.round(54 * scale),
+    draw(c, x, y) {
+      c.strokeStyle = COLORS.rule; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(x, y + 14 * scale); c.lineTo(x + colW, y + 14 * scale); c.stroke();
+      c.font = fontChord(Math.round(20 * scale)); c.fillStyle = COLORS.muted;
+      c.fillText('鋼琴和弦（藍色＝右手，下方＝左手低音）', x, y + 44 * scale);
+    },
+  }];
+  for (let i = 0; i < list.length; i += perRow) {
+    const row = list.slice(i, i + perRow);
+    blocks.push({
+      h: rowH,
+      draw(c, x, y) {
+        row.forEach((name, k) => {
+          const { right, bass } = pianoNotes(name);
+          const on = new Set(right);
+          const kx = x + k * cellW;
+          const ky = y + nameH;
+          c.font = fontChord(Math.round(24 * scale)); c.fillStyle = COLORS.chord; c.textAlign = 'center';
+          c.fillText(pretty(name), kx + kbW / 2, y + Math.round(26 * scale));
+          // 白鍵
+          c.lineWidth = Math.max(1, scale);
+          for (let o = 0; o < 2; o++) for (const [pc, wi] of Object.entries(WHITE_IDX)) {
+            const n = o * 12 + +pc;
+            const wx = kx + (o * 7 + wi) * wk;
+            c.fillStyle = on.has(n) ? '#9db0ff' : '#ffffff';
+            c.fillRect(wx, ky, wk, kbH);
+            c.strokeStyle = COLORS.ink; c.strokeRect(wx, ky, wk, kbH);
+          }
+          // 黑鍵
+          for (let o = 0; o < 2; o++) for (const pc of BLACK) {
+            const n = o * 12 + pc;
+            const wx = kx + (o * 7 + WHITE_IDX[pc - 1] + 1) * wk - wk * 0.32;
+            c.fillStyle = on.has(n) ? COLORS.chord : COLORS.ink;
+            c.fillRect(wx, ky, wk * 0.64, kbH * 0.6);
+          }
+          // 左手低音
+          const BN = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+          const bassName = (name.split('/')[1] || '').replace(/#/g, '♯').replace(/b/g, '♭') || pretty(name.match(/^[A-G][#b]?/)[0]);
+          c.font = fontNum(Math.round(15 * scale)); c.fillStyle = COLORS.muted;
+          c.fillText(`左手 ${bassName || BN[bass]}`, kx + kbW / 2, ky + kbH + Math.round(22 * scale));
+          c.textAlign = 'left';
+        });
+      },
+    });
+  }
+  return blocks;
+}

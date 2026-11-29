@@ -87,6 +87,7 @@ try { if (/[#&]k=[A-Za-z0-9_-]{16,}/.test(location.hash) || localStorage.getItem
         <div class="seg" role="group" aria-label="樂器按法圖">
           <button type="button" data-inst="none" class="on">不顯示</button>
           <button type="button" data-inst="guitar">吉他</button>
+          <button type="button" data-inst="piano">鋼琴</button>
         </div>
       </div>
       <p id="capo" class="capo"></p>
@@ -97,14 +98,21 @@ try { if (/[#&]k=[A-Za-z0-9_-]{16,}/.test(location.hash) || localStorage.getItem
 
     <div class="copy-row">
       <button id="btnCopyText" type="button" class="ghost">複製文字譜</button>
-      <button id="btnCopyAbc" type="button" class="ghost hidden">複製轉調後的 ABC</button>
       <button id="btnRef" type="button" class="ghost hidden">📷 對照原圖</button>
     </div>
 
     <details id="editor" class="editor">
       <summary>修改辨識結果</summary>
-      <p class="hint">修改後譜會即時更新。和弦譜用 ChordPro 格式，五線譜與簡譜用 ABC 格式。</p>
-      <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div id="legend" class="legend"></div>
+      <div class="hl-wrap">
+        <pre id="srcHl" class="hl" aria-hidden="true"></pre>
+        <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      </div>
+      <p class="hint">改了之後，上面的譜會馬上更新。</p>
+      <div id="abcTools" class="abc-tools hidden">
+        <button id="btnCopyAbc" type="button" class="ghost small">複製轉調後的 ABC</button>
+        <p class="hint">進階用：貼到其他樂譜軟體（例如 EasyABC、abcjs 線上編輯器、MuseScore）就能繼續編輯、播放或印出，音符已經是轉好的調。</p>
+      </div>
     </details>
   </section>
 </main>

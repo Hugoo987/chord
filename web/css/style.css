@@ -130,11 +130,32 @@ button { cursor: pointer; }
 
 .editor { margin: 10px 0 24px; background: var(--card); border-radius: 14px; padding: 4px 14px; border: 1px solid var(--line); }
 .editor summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
-.editor textarea {
-  width: 100%; min-height: 320px; margin: 4px 0 14px; padding: 12px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-  font: 14px/1.55 ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans TC", monospace; resize: vertical;
+/* 編輯區：透明的 textarea 疊在上色的 pre 上，兩者字型、內距、換行完全一致 */
+.hl-wrap { position: relative; margin: 4px 0 8px; }
+.hl, .editor textarea {
+  font: 15px/1.7 ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans TC", monospace;
+  padding: 12px; border: 1px solid var(--line); border-radius: 10px; margin: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; tab-size: 2; letter-spacing: 0;
 }
+.hl { position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--ink); pointer-events: none; }
+.editor textarea {
+  position: relative; display: block; width: 100%; min-height: 360px; resize: vertical;
+  background: transparent; color: transparent; caret-color: var(--ink);
+}
+.editor textarea::selection { background: color-mix(in srgb, var(--chord) 30%, transparent); color: transparent; }
+:is(.hl, .legend) .ch { color: var(--chord); font-weight: 700; }
+:is(.hl, .legend) .dir { color: var(--muted); }
+:is(.hl, .legend) .sec { color: #b5179e; font-weight: 700; }
+:is(.hl, .legend) .head { color: var(--muted); }
+:is(.hl, .legend) .key { color: #b5179e; font-weight: 700; }
+:is(.hl, .legend) .lyr { color: #0a7d32; }
+:is(.hl, .legend) .bl { color: var(--muted); font-weight: 700; }
+:is(.hl, .legend) .cmt { color: var(--muted); font-style: italic; }
+@media (prefers-color-scheme: dark) { :is(.hl, .legend) .sec, :is(.hl, .legend) .key { color: #f08bd9; } :is(.hl, .legend) .lyr { color: #6fdc8c; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.legend span { white-space: normal; }
+.legend code { font: 600 13px ui-monospace, Menlo, monospace; padding: 1px 5px; border-radius: 5px; background: var(--bg); }
+.abc-tools { border-top: 1px solid var(--line); margin-top: 10px; padding: 10px 0 6px; }
 
 /* 底部操作列 */
 .bar {
@@ -202,3 +223,4 @@ button { cursor: pointer; }
 .refimgs { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 0 0 24px; }
 .refimgs img { display: block; width: 100%; height: auto; margin-bottom: 8px; touch-action: pinch-zoom; }
 .capo { white-space: pre-line; }
+.hl * { font-weight: inherit !important; font-style: normal !important; }
