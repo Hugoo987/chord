@@ -144,8 +144,9 @@ function sliceRows(canvas) {
 /** 調整每行小節數，避免最後一行只剩一兩小節（例如 17 小節每行 4 → 最後一行 1 小節） */
 export function balancedMpl(mpl, count) {
   if (!count || count <= mpl) return mpl;
-  for (const c of [mpl, mpl - 1, mpl + 1, mpl - 2, mpl + 2]) {
-    if (c < 2) continue;
+  // 每行至少 3 小節，否則短歌會被拆得很稀疏（10 小節變成每行 2 小節、還有單獨一小節的行）
+  for (const c of [mpl, mpl + 1, mpl - 1, mpl + 2, mpl - 2]) {
+    if (c < 3) continue;
     const r = count % c;
     if (r === 0 || r >= Math.ceil(c / 2)) return c;
   }
